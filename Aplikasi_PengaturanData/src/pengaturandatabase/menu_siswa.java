@@ -491,37 +491,41 @@ public class menu_siswa extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_bsimpanActionPerformed
 
     private void bubahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bubahActionPerformed
-        try {
-            if (txtnis.getText().equals("") || txtnm.getText().equals("") || cbkls.getSelectedItem() == null) {
-                JOptionPane.showMessageDialog(null, "Data tidak lengkap untuk diubah!");
-                return;
-            }
+        String nis = txtnis.getText().trim();
+String nama = txtnm.getText().trim();
 
-            String sql = "UPDATE tbl_siswa SET nama_siswa=?, jkel=?, kelas=? WHERE nis=?";
-            PreparedStatement stat = con.prepareStatement(sql);
+if (nis.isEmpty() || nama.isEmpty() || cbkls.getSelectedItem() == null || cbjk.getSelectedItem() == null) {
+    JOptionPane.showMessageDialog(null, "Data tidak lengkap untuk diubah!");
+    return;
+}
 
-            stat.setString(1, txtnm.getText());
-            
-            String jk = cbjk.getSelectedItem().toString();
-            if (jk.equals("Laki - Laki")) {
-                stat.setString(2, "L");
-            } else {
-                stat.setString(2, "P");
-            }
-            
-            stat.setString(3, cbkls.getSelectedItem().toString());
-            stat.setString(4, txtnis.getText());
-            
-            stat.executeUpdate();
+String sql = "UPDATE tbl_siswa SET nama_siswa=?, jkel=?, kelas=? WHERE nis=?";
 
-            JOptionPane.showMessageDialog(null, "Data berhasil diubah");
+try (PreparedStatement stat = con.prepareStatement(sql)) {
+    stat.setString(1, nama);
 
-            kosong();
-            datatable();
+    String jk = cbjk.getSelectedItem().toString().trim();
+    if (jk.toLowerCase().contains("laki")) {
+        stat.setString(2, "L");
+    } else {
+        stat.setString(2, "P");
+    }
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Gagal ubah: " + e);
-        }
+    stat.setString(3, cbkls.getSelectedItem().toString());
+    stat.setString(4, nis);
+
+    int barisTerubah = stat.executeUpdate();
+    if (barisTerubah > 0) {
+        JOptionPane.showMessageDialog(null, "Data berhasil diubah");
+        kosong();
+        datatable();
+    } else {
+        JOptionPane.showMessageDialog(null, "Data tidak ditemukan! Pastikan NIS tidak diubah.");
+    }
+
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(null, "Gagal ubah: " + e.getMessage());
+}
     }//GEN-LAST:event_bubahActionPerformed
 
     private void bhapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bhapusActionPerformed
